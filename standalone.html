@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telecom Site Explorer</title>
+    <style>
+:root {
+  --color-bg: #f8fafc;
+  --color-text: #0f172a;
+  --color-muted: #475569;
+  --color-surface: #ffffff;
+  --color-border: #cbd5e1;
+  --color-accent: #f97316;
+  --color-accent-strong: #d97706;
+  --color-danger: #ef4444;
+  --color-success: #22c55e;
+  --color-silver: #64748b;
+  --color-map-bg: #e2e8f0;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0f172a;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-surface: #111827;
+  --color-border: #334155;
+  --color-accent: #60a5fa;
+  --color-accent-strong: #93c5fd;
+  --color-danger: #f87171;
+  --color-success: #22c55e;
+  --color-map-bg: #0f172a;
+}
+
+[data-theme="sunset"] {
+  --color-bg: #fdf2f8;
+  --color-text: #6b21a8;
+  --color-muted: #7c3aed;
+  --color-surface: #fff1ff;
+  --color-border: #ddd6fe;
+  --color-accent: #ec4899;
+  --color-accent-strong: #db2777;
+  --color-danger: #f43f5e;
+  --color-success: #22c55e;
+  --color-map-bg: #fce7f3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow: auto;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+button:hover {
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px;
+  overflow: visible;
+}
+
+.top-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding-bottom: 4px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  max-width: 720px;
+  color: var(--color-muted);
+}
+
+.stats-row,
+.toolbar-row,
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.stat-card {
+  flex: 1 1 60px;
+  min-width: 60px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  min-height: 0;
+}
+
+.stat-card.clickable {
+  cursor: pointer;
+}
+
+.stat-card.active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.15);
+}
+
+.stat-value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-label {
+  margin-top: 1px;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  line-height: 1.1;
+}
+
+.stat-value.silver {
+  color: var(--color-silver);
+}
+
+.stat-value.gold {
+  color: var(--color-accent-strong);
+}
+
+.stat-value.danger {
+  color: var(--color-danger);
+}
+
+.toolbar-row {
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-tow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.toolbar-tow input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.toolbar-tow select {
+  flex: 0 0 170px;
+}
+
+@media (max-width: 900px) {
+  .toolbar-tow {
+    flex-wrap: wrap;
+  }
+
+  .toolbar-tow select {
+    flex: 1 1 140px;
+  }
+}
+
+section.toolbar-row:not(:first-of-type) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-row input,
+.toolbar-row select,
+.toolbar-tow input,
+.toolbar-tow select {
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.toolbar-row select,
+.toolbar-tow select {
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+.filter-button {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.filter-button.active {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(420px, 1.7fr) minmax(320px, 1fr);
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: calc(100vh - 190px);
+  overflow: visible;
+  position: relative;
+}
+
+.map-card,
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.main-grid.sidebar-collapsed {
+  grid-template-columns: 1fr;
+}
+
+.sidebar.hidden {
+  display: none;
+}
+
+html,
+body,
+.page-shell,
+.main-grid {
+  width: 100%;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.map-status {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.map-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.map-toolbar button {
+  padding: 7px 12px;
+  font-size: 0.88rem;
+}
+
+.map-zoom-label {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.map-wrapper {
+  position: relative;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  background: var(--color-map-bg);
+  overflow: hidden;
+  cursor: default;
+}
+
+.map-wrapper.drag-active {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-wrapper.drag-active:active {
+  cursor: grabbing;
+}
+
+.svg-map {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.2s ease;
+}
+
+.tooltip {
+  position: absolute;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 0.86rem;
+  pointer-events: none;
+  transform: translate(-50%, -120%);
+  white-space: nowrap;
+}
+
+.tooltip.hidden {
+  display: none;
+}
+
+.detail-panel,
+.list-panel {
+  padding: 16px;
+}
+
+.detail-panel {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-panel.hidden {
+  display: none;
+}
+
+.list-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.detail-card {
+  position: relative;
+  border-radius: 16px;
+  background: var(--color-bg);
+  padding: 16px 48px 16px 16px;
+  border: 1px solid var(--color-border);
+}
+
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 0.9rem;
+  line-height: 1;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-button:hover {
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.detail-key {
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.detail-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.detail-value.detail-height,
+.detail-value.detail-africell-owned,
+.detail-value.detail-africell-shared,
+.detail-value.detail-gold,
+.detail-value.detail-silver {
+  font-weight: 700;
+}
+
+.detail-value.detail-height {
+  color: var(--color-accent-strong);
+}
+
+.owner-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  background: rgba(249, 115, 22, 0.08);
+  color: var(--color-accent-strong);
+}
+
+.owner-pill.detail-africell-owned {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-danger);
+}
+
+.owner-pill.detail-africell-shared {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+.site-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.site-list-item:hover,
+.site-list-item.selected {
+  border-color: var(--color-accent);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.site-badge {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.site-name {
+  font-weight: 700;
+  flex: 1;
+}
+
+.site-meta {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border-radius: 4px;
+}
+
+.legend-color.gold {
+  background: #f59e0b;
+}
+
+.legend-color.silver {
+  background: #64748b;
+}
+
+.legend-color.green {
+  background: #22c55e;
+}
+
+.legend-note {
+  margin-left: auto;
+  color: var(--color-muted);
+}
+
+@media (max-width: 980px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .map-card {
+    min-height: 420px;
+  }
+
+  .map-wrapper {
+    min-height: 340px;
+  }
+
+  .svg-map {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 720px), (orientation: landscape) and (max-height: 640px) {
+  .toolbar-row,
+  .stats-row,
+  .legend-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .map-toolbar {
+    justify-content: space-between;
+  }
+
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+    border-radius: 0 0 18px 18px;
+    overflow: visible;
+  }
+
+  .sidebar.visible {
+    transform: none;
+  }
+
+  .detail-panel,
+  .list-panel {
+    display: block;
+    padding: 16px;
+  }
+
+  .list-panel {
+    max-height: calc(100vh - 280px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .map-card {
+    min-height: 280px;
+  }
+
+  .map-wrapper {
+    min-height: 260px;
+  }
+
+  .svg-map {
+    min-height: 260px;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="top-shell">
+        <header class="page-header">
+          <div>
+            <h1>Kono Region Sites List And Cluster</h1>
+          </div>
+        </header>
+
+        <section class="stats-row">
+          <div class="stat-card" id="stat-card-tracked">
+            <div class="stat-value" id="stat-tracked">0</div>
+            <div class="stat-label">Tracked sites</div>
+          </div>
+          <div class="stat-card" id="stat-card-gold">
+            <div class="stat-value gold" id="stat-gold">0</div>
+            <div class="stat-label">Gold in view</div>
+          </div>
+          <div class="stat-card" id="stat-card-silver">
+            <div class="stat-value silver" id="stat-silver">0</div>
+            <div class="stat-label">Silver in view</div>
+          </div>
+          <div class="stat-card" id="stat-card-orange-africell">
+            <div class="stat-value danger" id="stat-orange-africell">0</div>
+            <div class="stat-label">Orange owned / shared with Africell</div>
+          </div>
+          <div class="stat-card" id="stat-card-africell-orange">
+            <div class="stat-value danger" id="stat-africell-orange">0</div>
+            <div class="stat-label">Africell owned / shared with Orange</div>
+          </div>
+        </section>
+
+        <section class="toolbar-tow" id="search">
+          <input id="search-input" type="search" placeholder="Search by site, chiefdom, or ID" />
+          <select id="sort-select" aria-label="Sort sites">
+            <option value="name">Sort by name</option>
+            <option value="height">Sort by height</option>
+          </select>
+          <select id="theme-select" aria-label="Select theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="sunset">Sunset</option>
+          </select>
+        </section>
+
+        <section class="toolbar-row">
+          <div class="filters" id="filter-buttons"></div>
+        </section>
+      </div>
+
+      <main class="main-grid">
+        <div class="map-card">
+          <div class="map-header">
+            <div>SVG site map</div>
+            <div id="map-status" class="map-status">Hover a marker for preview, click to inspect.</div>
+          </div>
+          <div class="map-toolbar">
+            <button id="zoom-in" type="button">Zoom in</button>
+            <button id="zoom-out" type="button">Zoom out</button>
+            <button id="reset-zoom" type="button">Reset zoom</button>
+            <button id="toggle-sidebar" type="button">Hide sidebar</button>
+            <button id="drag-toggle" type="button">Enable drag</button>
+            <span id="map-zoom-label" class="map-zoom-label">Map zoom: 1×</span>
+          </div>
+          <div class="map-wrapper" id="map-wrapper">
+            <svg id="map-svg" viewBox="0 0 560 620" class="svg-map"></svg>
+            <div id="tooltip" class="tooltip hidden"></div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="detail-panel" id="detail-panel"></div>
+          <div class="list-panel" id="list-panel"></div>
+        </aside>
+      </main>
+
+      <section class="legend-row">
+        <div class="legend-item"><span class="legend-color gold"></span>Gold site</div>
+        <div class="legend-item"><span class="legend-color silver"></span>Silver site</div>
+        <div class="legend-item"><span class="legend-color green"></span>Deep rural</div>
+        <div class="legend-note">Dashed rings show maintenance clusters.</div>
+      </section>
+    </div>
+
+    <script>
+const SITES = [
+  {id: 'SL0021', n: 'Yagbea', lat: 8.6457, lon: -11.1862, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '30 Jul 2024', cfg: 'L7(S111)_G9(S444)_U9(S111)_L18(S111)_U21(S333)'},
+  {id: 'SL0023', n: 'Penduma', lat: 8.6564, lon: -11.0076, cls: 'Gold', tech: '2G3G4G', h: 71, cd: 'Gbense', ow: 'Own Non-Shared', sd: '07 Aug 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0024', n: 'Koidu Town Council', lat: 8.6458, lon: -10.9751, cls: 'Gold', tech: '2G3G4G', h: 31, cd: 'Koidu City', ow: 'Shared (M&S Holdings)', sd: '19 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23_L26'},
+  {id: 'SL0055', n: 'Yengema', lat: 8.6248, lon: -11.0439, cls: 'Gold', tech: '2G3G4G', h: 50, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '19 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0056', n: 'Sewafe', lat: 8.5474, lon: -11.2426, cls: 'Silver', tech: '2G3G4G', h: 50, cd: 'Nimiyama', ow: 'Own Non-Shared', sd: '10 Sep 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23'},
+  {id: 'SL0060', n: 'Nimikoro', lat: 8.5464, lon: -11.0896, cls: 'Silver', tech: '2G3G4G', h: 51, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '26 Jul 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0164', n: 'Yomandu', lat: 8.7502, lon: -11.1055, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Sandor', ow: 'Orange owned, shared with Africell', sd: '23 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0167', n: 'Kayima', lat: 8.8913, lon: -11.1586, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Sandor', ow: 'Orange owned, shared with Africell', sd: '01 Aug 2024', cfg: 'L7_G9_U9_L18'},
+  {id: 'SL0181', n: 'Komba Yendeh', lat: 8.7824, lon: -10.7091, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Lei', ow: 'Own Non-Shared', sd: '30 Jul 2024', cfg: 'L7_G9_U9_L18'},
+  {id: 'SL0186', n: 'Bama Konta', lat: 8.3485, lon: -11.3297, cls: 'Silver', tech: '2G3G4G', h: 80, cd: 'Wandor', ow: 'Own Non-Shared', sd: '26 Sep 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0217', n: 'Koidu 3 Relief', lat: 8.6375, lon: -10.984, cls: 'Gold', tech: '2G3G4G', h: 50, cd: 'Koidu City', ow: 'Shared (QCELL)', sd: '20 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L26'},
+  {id: 'SL0218', n: 'Koidu 2 Relief', lat: 8.6385, lon: -10.9681, cls: 'Gold', tech: '2G3G4G', h: 40, cd: 'Koidu City', ow: 'AFRICELL', sd: '08 Aug 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0225', n: 'Waoma', lat: 8.5476, lon: -10.9277, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Tankoro', ow: 'Own Non-Shared', sd: '03 Oct 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0226', n: 'Landofeh', lat: 8.3796, lon: -10.8209, cls: 'Silver', tech: '2G3G4G', h: 70, cd: 'Yawei', ow: 'Orange owned, shared with Africell', sd: '03 Oct 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0229', n: 'Kainkordu', lat: 8.6124, lon: -10.7199, cls: 'Silver', tech: '2G3G4G', h: 91, cd: 'Soa', ow: 'Own Non-Shared', sd: '04 Oct 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0237', n: 'Kono Highway', lat: 8.6219, lon: -10.9945, cls: 'Gold', tech: '2G3G4G', h: 60, cd: 'Koidu City', ow: 'AFRICELL', sd: '08 Aug 2024', cfg: 'L7_G9_U9_G18_L18_U21_L26'},
+  {id: 'SL0263', n: 'Kangama 2', lat: 8.3604, lon: -11.061, cls: 'Silver', tech: '2G3G4G', h: 70, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '09 Sep 2024', cfg: 'L7_G9_U9_L18'},
+  {id: 'SL0265', n: 'Kimbadu Section', lat: 8.6394, lon: -10.9509, cls: 'Gold', tech: '2G3G4G', h: 51, cd: 'Koidu City', ow: 'Own Non-Shared', sd: '20 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L26'},
+  {id: 'SL0285', n: 'Njagbwema Fiama', lat: 8.6309, lon: -10.827, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Fiama', ow: 'Own Non-Shared', sd: '27 Sep 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0299', n: 'Wordu', lat: 8.9381, lon: -11.1103, cls: 'Silver', tech: '2G3G4G', h: 71, cd: 'Sandor', ow: 'Own Non-Shared', sd: '24 Jul 2024', cfg: 'L7_G9_U9_G18_L18'},
+  {id: 'SL0300', n: 'Peyima', lat: 8.7499, lon: -11.0414, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Kamara', ow: 'Own Non-Shared', sd: '31 Jul 2024', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0302', n: 'Bandajuma Yaweh', lat: 8.3039, lon: -10.8427, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Yawei', ow: 'Own Non-Shared', sd: '07 Oct 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0306', n: 'Kamiandor', lat: 8.6829, lon: -10.515, cls: 'Silver', tech: '2G3G4G', h: 81, cd: 'Mafindor', ow: 'Own Non-Shared', sd: '04 Oct 2024', cfg: 'L7_G9_U9_G18_L18'},
+  {id: 'SL0307', n: 'Tefeya', lat: 8.7035, lon: -11.209, cls: 'Silver', tech: '2G3G4G', h: 61, cd: 'Sandor', ow: 'Own Non-Shared', sd: '26 Jul 2024', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0328', n: 'Ponduru', lat: 8.4728, lon: -11.2874, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Gorama Mende', ow: 'Own Non-Shared', sd: '29 Sep 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0377', n: 'Gandohun', lat: 8.4493, lon: -10.8611, cls: 'Silver', tech: '2G3G4G', h: 90, cd: 'Gbane', ow: 'Own Non-Shared', sd: '30 Sep 2024', cfg: 'L7_G9_U9_L18'},
+  {id: 'SL0391', n: 'Koeyo', lat: 8.6561, lon: -10.963, cls: 'Gold', tech: '2G3G4G', h: 50, cd: 'Koidu City', ow: 'Own Non-Shared', sd: '22 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23_L26'},
+  {id: 'SL0393', n: 'Resetlement', lat: 8.6296, lon: -10.953, cls: 'Gold', tech: '2G3G4G', h: 50, cd: 'Koidu City', ow: 'Own Non-Shared', sd: '20 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0400', n: 'Kondeya Line', lat: 8.919, lon: -10.9909, cls: 'Silver', tech: '2G3G4G', h: 71, cd: 'Sandor', ow: 'Own Non-Shared', sd: '27 Jul 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0401', n: 'Masonfinia', lat: 9.0848, lon: -11.0275, cls: 'Silver', tech: '2G3G4G', h: 80, cd: 'Neya', ow: 'Own Non-Shared', sd: '07 Oct 2024', cfg: 'L7_G9_U9_G18_L18'},
+  {id: 'SL0423', n: 'Waidala', lat: 8.716, lon: -11.2411, cls: 'Silver', tech: '2G3G4G', h: 71, cd: 'Sandor', ow: 'Own Non-Shared', sd: '31 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0431', n: 'Koidu Barracks', lat: 8.6437, lon: -10.9339, cls: 'Gold', tech: '2G3G4G', h: 71, cd: 'Koidu City', ow: 'Own Non-Shared', sd: '21 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23'},
+  {id: 'SL0441', n: 'Simbakoro', lat: 8.6083, lon: -11.0173, cls: 'Silver', tech: '2G3G4G', h: 50, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '21 Jul 2024', cfg: 'L7_G9_U9_L18'},
+  {id: 'SL0464', n: 'Bangambaya', lat: 8.8158, lon: -11.1708, cls: 'Silver', tech: '2G3G4G', h: 81, cd: 'Sandor', ow: 'Orange owned, shared with Africell', sd: '28 Jul 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0465', n: 'Koardu/Gbangbador', lat: 8.6015, lon: -10.5965, cls: 'Silver', tech: '2G3G4G', h: 80, cd: 'Gbane Kandor', ow: 'Own Non-Shared', sd: '05 Oct 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0405', n: 'Kochero', lat: 8.9171, lon: -10.9158, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Sandor', ow: 'AFRICELL', sd: '03 Aug 2024', cfg: 'L7_G9_U9'},
+  {id: 'SL0526', n: 'Koidu Central Yambasu', lat: 8.6474, lon: -10.9635, cls: 'Gold', tech: '2G3G4G', h: 71, cd: 'Koidu City', ow: 'Own Non-Shared', sd: '22 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23_L26'},
+  {id: 'SL0527', n: 'Bumpe Lat Compound', lat: 8.607, lon: -11.0816, cls: 'Gold', tech: '2G3G4G', h: 60, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '22 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L26'},
+  {id: 'SL0530', n: 'Benduma', lat: 8.6475, lon: -11.1442, cls: 'Silver', tech: '2G3G4G', h: 70, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: 'N/A', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0540', n: 'Kumaroh Town', lat: 8.5995, lon: -11.1456, cls: 'Silver', tech: '2G3G4G', h: 51, cd: 'Nimikoro', ow: 'Own Non-Shared', sd: '31 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21_L23'},
+  {id: 'SL0544', n: 'Sukudu Soa', lat: 8.4959, lon: -10.6749, cls: 'Silver', tech: '2G3G4G', h: 81, cd: 'Soa', ow: 'Own Non-Shared', sd: '04 Oct 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0551', n: 'Gbeaya Town', lat: 8.8897, lon: -10.8503, cls: 'Silver', tech: '2G3G4G', h: 71, cd: 'Gbane', ow: 'Own Non-Shared', sd: '08 Oct 2024', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0562', n: 'Saiama', lat: 8.8155, lon: -10.6327, cls: 'Silver', tech: '2G3G4G', h: 81, cd: 'Lei', ow: 'Own Non-Shared', sd: '27 Jul 2024', cfg: 'L7_G9_U9_G18_L18_U21'},
+  {id: 'SL0574', n: 'Tombodu', lat: 8.7106, lon: -11.0148, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Kamara', ow: 'Own Non-Shared', sd: 'N/A', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0585', n: 'Bayama Gbense', lat: 8.7297, lon: -10.9444, cls: 'Silver', tech: '2G3G4G', h: 60, cd: 'Gbense', ow: 'Own Non-Shared', sd: 'N/A', cfg: 'L7_G9_U9_L18_U21'},
+  {id: 'SL0673', n: 'Tongoro Town', lat: 8.6095, lon: -10.9128, cls: 'Deep Rural', tech: '2G', h: 30, cd: 'Tankoro', ow: 'Own Non-Shared', sd: 'N/A', cfg: 'G9(S4)_U9(S1)'}
+];
+
+const CLUSTERS = [
+  {n: 'Koidu City core', lat: 8.638, lon: -10.966, rKm: 7.5, col: '#d97706', desc: '12 Gold + Silver — highest priority'},
+  {n: 'West Nimikoro', lat: 8.611, lon: -11.095, rKm: 7.5, col: '#3b82f6', desc: 'Nimikoro chiefdom'},
+  {n: 'N. Sandor / Kamara', lat: 8.722, lon: -11.09, rKm: 12, col: '#8b5cf6', desc: 'Sandor & Kamara chiefdoms'},
+  {n: 'Far North (Sandor/Neya)', lat: 8.945, lon: -11.04, rKm: 14, col: '#ec4899', desc: 'Northernmost zone'},
+  {n: 'NE Lei / Gbane', lat: 8.84, lon: -10.745, rKm: 12, col: '#10b981', desc: 'Lei & Gbane chiefdoms'},
+  {n: 'East Corridor', lat: 8.615, lon: -10.655, rKm: 13, col: '#f59e0b', desc: 'Soa / Fiama / Mafindor'},
+  {n: 'South Kono', lat: 8.405, lon: -11.02, rKm: 21, col: '#06b6d4', desc: 'Southern coverage zone'}
+];
+
+const THEMES = {
+  light: {
+    '--color-bg': '#f8fafc',
+    '--color-text': '#0f172a',
+    '--color-muted': '#475569',
+    '--color-surface': '#ffffff',
+    '--color-border': '#cbd5e1',
+    '--color-accent': '#f97316',
+    '--color-accent-strong': '#d97706',
+    '--color-danger': '#ef4444',
+    '--color-success': '#22c55e',
+    '--color-map-bg': '#e2e8f0'
+  },
+  dark: {
+    '--color-bg': '#0f172a',
+    '--color-text': '#e2e8f0',
+    '--color-muted': '#94a3b8',
+    '--color-surface': '#111827',
+    '--color-border': '#334155',
+    '--color-accent': '#60a5fa',
+    '--color-accent-strong': '#93c5fd',
+    '--color-danger': '#f87171',
+    '--color-success': '#22c55e',
+    '--color-map-bg': '#0f172a'
+  },
+  sunset: {
+    '--color-bg': '#fdf2f8',
+    '--color-text': '#6b21a8',
+    '--color-muted': '#7c3aed',
+    '--color-surface': '#fff1ff',
+    '--color-border': '#ddd6fe',
+    '--color-accent': '#ec4899',
+    '--color-accent-strong': '#db2777',
+    '--color-danger': '#f43f5e',
+    '--color-success': '#22c55e',
+    '--color-map-bg': '#fce7f3'
+  }
+};
+
+const MAP_W = 560;
+const MAP_H = 620;
+const LAT_MIN = 8.25;
+const LAT_MAX = 9.12;
+const LON_MIN = -11.40;
+const LON_MAX = -10.45;
+const PAD = 28;
+
+let currentFilter = 'all';
+let currentSort = 'name';
+let currentQuery = '';
+let currentTheme = 'light';
+let selectedSiteId = null;
+let zoom = 1;
+let pan = { x: 0, y: 0 };
+let sidebarOpen = true;
+let dragMode = false;
+let dragState = { active: false, startX: 0, startY: 0, origX: 0, origY: 0 };
+
+function toXY(lat, lon) {
+  const x = PAD + ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (MAP_W - PAD * 2);
+  const y = PAD + ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * (MAP_H - PAD * 2);
+  return [x, y];
+}
+
+function kmToSvgR(km) {
+  const degreesPerKm = 1 / 111;
+  const deg = km * degreesPerKm;
+  return (deg / (LAT_MAX - LAT_MIN)) * (MAP_H - PAD * 2);
+}
+
+function dotColor(site) {
+  if (site.sd === 'N/A') return '#f97316';
+  if (site.cls === 'Gold') return '#f59e0b';
+  if (site.cls === 'Deep Rural') return '#22c55e';
+  return '#64748b';
+}
+
+function isOrangeOwnedSharedWithAfricell(site) {
+  return site.ow.toLowerCase().includes('orange owned') && site.ow.toLowerCase().includes('shared with africell');
+}
+
+function isAfricellOwnedSharedWithOrange(site) {
+  const value = site.ow.toLowerCase();
+  return value.includes('africell') && !value.includes('orange owned');
+}
+
+function matchFilter(site, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'Gold') return site.cls === 'Gold';
+  if (filter === 'Silver') return site.cls === 'Silver';
+  if (filter === 'orange-africell') return isOrangeOwnedSharedWithAfricell(site);
+  if (filter === 'africell-orange') return isAfricellOwnedSharedWithOrange(site);
+  if (filter === 'africell') return site.ow.toLowerCase().includes('africell');
+  if (filter === 'high') return site.h > 70;
+  return true;
+}
+
+function filterSites(sites, filter, query = '') {
+  const normalizedQuery = query.trim().toLowerCase();
+  return sites.filter(site => {
+    const matchesQuery = !normalizedQuery ||
+      site.n.toLowerCase().includes(normalizedQuery) ||
+      site.id.toLowerCase().includes(normalizedQuery) ||
+      site.cd.toLowerCase().includes(normalizedQuery);
+    return matchesQuery && matchFilter(site, filter);
+  });
+}
+
+function sortSites(sites, sortBy) {
+  return [...sites].sort((a, b) => {
+    if (sortBy === 'height') return b.h - a.h;
+    return a.n.localeCompare(b.n);
+  });
+}
+
+function getViewCounts(sites) {
+  return {
+    total: SITES.length,
+    gold: sites.filter(site => site.cls === 'Gold').length,
+    silver: sites.filter(site => site.cls === 'Silver').length,
+    orangeAfricell: sites.filter(site => isOrangeOwnedSharedWithAfricell(site)).length,
+    africellOrange: sites.filter(site => isAfricellOwnedSharedWithOrange(site)).length
+  };
+}
+
+function applyTheme(theme) {
+  currentTheme = theme;
+  const vars = THEMES[theme] || THEMES.light;
+  Object.keys(vars).forEach(key => document.documentElement.style.setProperty(key, vars[key]));
+}
+
+function buildFilterButtons() {
+  const container = document.getElementById('filter-buttons');
+  container.innerHTML = '';
+  const filters = [
+    { k: 'all', label: 'All' },
+    { k: 'Gold', label: 'Gold' },
+    { k: 'Silver', label: 'Silver' },
+    { k: 'africell', label: 'Africell' },
+    { k: 'orange-africell', label: 'Orange owned / Africell shared' },
+    { k: 'africell-orange', label: 'Africell owned / Orange shared' },
+    { k: 'high', label: 'Tower >70m' }
+  ];
+
+  filters.forEach(filter => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-button' + (filter.k === currentFilter ? ' active' : '');
+    button.textContent = `${filter.label} (${SITES.filter(site => matchFilter(site, filter.k)).length})`;
+    button.addEventListener('click', () => {
+      currentFilter = filter.k;
+      selectedSiteId = null;
+      updateApp();
+    });
+    container.appendChild(button);
+  });
+}
+
+function updateStats(visibleSites) {
+  const counts = getViewCounts(visibleSites);
+  document.getElementById('stat-tracked').textContent = counts.total;
+  document.getElementById('stat-gold').textContent = counts.gold;
+  document.getElementById('stat-silver').textContent = counts.silver;
+  document.getElementById('stat-orange-africell').textContent = counts.orangeAfricell;
+  document.getElementById('stat-africell-orange').textContent = counts.africellOrange;
+  document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('active'));
+  if (currentFilter === 'all') document.getElementById('stat-card-tracked').classList.add('active');
+  if (currentFilter === 'Gold') document.getElementById('stat-card-gold').classList.add('active');
+  if (currentFilter === 'Silver') document.getElementById('stat-card-silver').classList.add('active');
+  if (currentFilter === 'orange-africell') document.getElementById('stat-card-orange-africell').classList.add('active');
+  if (currentFilter === 'africell-orange') document.getElementById('stat-card-africell-orange').classList.add('active');
+  if (currentFilter === 'africell') document.getElementById('stat-card-africell')?.classList.add('active');
+}
+
+function renderSiteDetails(site) {
+  const detailPanel = document.getElementById('detail-panel');
+  detailPanel.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'detail-card';
+
+  if (!site) {
+    detailPanel.classList.add('hidden');
+    detailPanel.innerHTML = '';
+    return;
+  }
+
+  detailPanel.classList.remove('hidden');
+
+  const title = document.createElement('div');
+  title.className = 'detail-row';
+  title.innerHTML = `<strong>${site.id}</strong><span>${site.n}</span>`;
+  card.appendChild(title);
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'close-button';
+  closeButton.textContent = '×';
+  closeButton.addEventListener('click', () => {
+    selectedSiteId = null;
+    updateApp();
+  });
+  card.appendChild(closeButton);
+
+  const formatCoordinates = (lat, lon) => {
+    const latSuffix = lat >= 0 ? 'N' : 'S';
+    const lonSuffix = lon <= 0 ? 'W' : 'E';
+    return `${Math.abs(lat).toFixed(4)}°${latSuffix}, ${Math.abs(lon).toFixed(4)}°${lonSuffix}`;
+  };
+
+  const rows = [
+    ['Classification', site.cls, `detail-${site.cls.toLowerCase().replace(/\s+/g, '-')}`],
+    ['Technology', site.tech],
+    ['Tower height', `${site.h}m`, 'detail-height'],
+    ['Chiefdom', site.cd],
+    ['Owner', site.ow, site.ow.toUpperCase() === 'AFRICELL' ? 'detail-africell-owned' : site.ow.toLowerCase().includes('orange owned') ? 'detail-africell-shared' : ''],
+    ['Swap date', site.sd],
+    ['Coordinates', formatCoordinates(site.lat, site.lon)]
+  ];
+
+  rows.forEach(([key, value, className]) => {
+    const row = document.createElement('div');
+    row.className = 'detail-row';
+    const valueMarkup = key === 'Owner' && className ?
+      `<span class="owner-pill ${className}">${value}</span>` :
+      value;
+    row.innerHTML = `<span class="detail-key">${key}</span><span class="detail-value ${className || ''}">${valueMarkup}</span>`;
+    card.appendChild(row);
+  });
+
+  const config = document.createElement('pre');
+  config.style.margin = '14px 0 0';
+  config.style.fontSize = '0.82rem';
+  config.style.whiteSpace = 'pre-wrap';
+  config.textContent = site.cfg;
+  card.appendChild(config);
+
+  detailPanel.appendChild(card);
+}
+
+function renderSiteList(visibleSites) {
+  const listPanel = document.getElementById('list-panel');
+  listPanel.innerHTML = '<h2>Visible sites</h2>';
+  if (!visibleSites.length) {
+    listPanel.innerHTML += '<div>No sites match your search or filter.</div>';
+    return;
+  }
+
+  const list = document.createElement('div');
+  list.className = 'site-list';
+
+  visibleSites.forEach(site => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'site-list-item' + (site.id === selectedSiteId ? ' selected' : '');
+    item.addEventListener('click', event => {
+      event.stopPropagation();
+      selectedSiteId = selectedSiteId === site.id ? null : site.id;
+      document.getElementById('map-status').textContent = selectedSiteId ? `Selected ${site.id}: ${site.n}` : 'Click a marker or site to inspect it.';
+      updateApp();
+    });
+
+    const badge = document.createElement('span');
+    badge.className = 'site-badge';
+    badge.style.background = dotColor(site);
+
+    const name = document.createElement('div');
+    name.className = 'site-name';
+    name.textContent = `${site.id} — ${site.n}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'site-meta';
+    meta.textContent = `${site.h}m · ${site.cd}`;
+
+    item.appendChild(badge);
+    item.appendChild(name);
+    item.appendChild(meta);
+    list.appendChild(item);
+  });
+
+  listPanel.appendChild(list);
+}
+
+function renderMap(visibleSites) {
+  const svg = document.getElementById('map-svg');
+  svg.innerHTML = '';
+  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  svg.appendChild(group);
+
+  const yLines = [8.4, 8.6, 8.8, 9.0];
+  yLines.forEach(lat => {
+    const [_, y] = toXY(lat, LON_MIN);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', PAD);
+    line.setAttribute('x2', MAP_W - PAD);
+    line.setAttribute('y1', y);
+    line.setAttribute('y2', y);
+    line.setAttribute('stroke', '#cbd5e1');
+    line.setAttribute('stroke-width', '0.5');
+    line.setAttribute('stroke-dasharray', '4 3');
+    group.appendChild(line);
+  });
+
+  const xLines = [-11.2, -10.9, -10.6];
+  xLines.forEach(lon => {
+    const [x] = toXY(LAT_MIN, lon);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x);
+    line.setAttribute('x2', x);
+    line.setAttribute('y1', PAD);
+    line.setAttribute('y2', MAP_H - PAD);
+    line.setAttribute('stroke', '#cbd5e1');
+    line.setAttribute('stroke-width', '0.5');
+    line.setAttribute('stroke-dasharray', '4 3');
+    group.appendChild(line);
+  });
+
+  CLUSTERS.forEach(cluster => {
+    const [cx, cy] = toXY(cluster.lat, cluster.lon);
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', kmToSvgR(cluster.rKm));
+    circle.setAttribute('fill', cluster.col);
+    circle.setAttribute('fill-opacity', '0.08');
+    circle.setAttribute('stroke', cluster.col);
+    circle.setAttribute('stroke-width', '1.4');
+    circle.setAttribute('stroke-dasharray', '6 4');
+    group.appendChild(circle);
+  });
+
+  const positions = SITES.map(site => {
+    const [x, y] = toXY(site.lat, site.lon);
+    return { ...site, x, y };
+  });
+
+  const minDistance = 22;
+  for (let iter = 0; iter < 10; iter += 1) {
+    for (let i = 0; i < positions.length; i += 1) {
+      for (let j = i + 1; j < positions.length; j += 1) {
+        let dx = positions[j].x - positions[i].x;
+        let dy = positions[j].y - positions[i].y;
+        let d = Math.hypot(dx, dy) || 0.1;
+        if (d < minDistance) {
+          const overlap = (minDistance - d) / 2;
+          const nx = dx / d;
+          const ny = dy / d;
+          positions[i].x -= nx * overlap;
+          positions[i].y -= ny * overlap;
+          positions[j].x += nx * overlap;
+          positions[j].y += ny * overlap;
+        }
+      }
+    }
+  }
+
+  positions.forEach(site => {
+    const visible = visibleSites.some(v => v.id === site.id);
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    marker.setAttribute('cursor', 'pointer');
+
+    const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    outer.setAttribute('cx', site.x);
+    outer.setAttribute('cy', site.y);
+    outer.setAttribute('r', 8);
+    outer.setAttribute('fill', 'transparent');
+    outer.setAttribute('stroke', 'transparent');
+    marker.appendChild(outer);
+
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', site.x);
+    dot.setAttribute('cy', site.y);
+    dot.setAttribute('r', site.cls === 'Gold' ? 5 : 4);
+    dot.setAttribute('fill', visible ? dotColor(site) : '#e2e8f0');
+    dot.setAttribute('stroke', site.id === selectedSiteId ? '#1e293b' : visible ? 'rgba(0,0,0,0.18)' : '#e2e8f0');
+    dot.setAttribute('stroke-width', site.id === selectedSiteId ? 2 : 1);
+    dot.setAttribute('opacity', visible ? 1 : 0.28);
+    marker.appendChild(dot);
+
+    if (site.id === selectedSiteId) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', site.x);
+      ring.setAttribute('cy', site.y);
+      ring.setAttribute('r', 12);
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', dotColor(site));
+      ring.setAttribute('stroke-width', '1');
+      ring.setAttribute('opacity', '0.6');
+      marker.appendChild(ring);
+    }
+
+    marker.addEventListener('click', event => {
+      event.stopPropagation();
+      selectedSiteId = selectedSiteId === site.id ? null : site.id;
+      document.getElementById('map-status').textContent = selectedSiteId ? `Selected ${site.id}: ${site.n}` : 'Click a marker or site to inspect it.';
+      renderSiteDetails(selectedSiteId ? site : null);
+      updateApp();
+    });
+
+    marker.addEventListener('mouseenter', () => showTooltip(site));
+    marker.addEventListener('mouseleave', hideTooltip);
+    group.appendChild(marker);
+  });
+}
+
+function showTooltip(site) {
+  const tooltip = document.getElementById('tooltip');
+  tooltip.textContent = `${site.id} — ${site.n}`;
+  tooltip.classList.remove('hidden');
+  const wrapper = document.getElementById('map-wrapper');
+  const bounds = wrapper.getBoundingClientRect();
+  const [x, y] = toXY(site.lat, site.lon);
+  tooltip.style.left = `${(x / MAP_W) * bounds.width + 16}px`;
+  tooltip.style.top = `${(y / MAP_H) * bounds.height}px`;
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').classList.add('hidden');
+}
+
+function clearSelectionAndTooltip() {
+  selectedSiteId = null;
+  hideTooltip();
+  document.getElementById('map-status').textContent = 'Click a marker or site to inspect it.';
+  renderSiteDetails(null);
+}
+
+function updateZoomLabel() {
+  document.getElementById('map-zoom-label').textContent = `Map zoom: ${zoom.toFixed(2)}×`;
+}
+
+function updateMapTransform() {
+  const svg = document.getElementById('map-svg');
+  svg.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
+}
+
+function updateApp() {
+  const visibleSites = sortSites(filterSites(SITES, currentFilter, currentQuery), currentSort);
+  buildFilterButtons();
+  updateStats(visibleSites);
+  renderSiteList(visibleSites);
+  renderMap(visibleSites);
+  renderSiteDetails(visibleSites.find(site => site.id === selectedSiteId) || null);
+  updateZoomLabel();
+  updateMapTransform();
+
+  const mainGrid = document.querySelector('.main-grid');
+  const sidebar = document.querySelector('.sidebar');
+  const toggleSidebarButton = document.getElementById('toggle-sidebar');
+  mainGrid.classList.toggle('sidebar-collapsed', !sidebarOpen);
+  sidebar.classList.toggle('hidden', !sidebarOpen);
+  if (toggleSidebarButton) {
+    toggleSidebarButton.textContent = sidebarOpen ? 'Hide sidebar' : 'Show sidebar';
+  }
+}
+
+function initControls() {
+  document.getElementById('search-input').addEventListener('input', event => {
+    currentQuery = event.target.value;
+    selectedSiteId = null;
+    updateApp();
+  });
+
+  document.getElementById('sort-select').addEventListener('change', event => {
+    currentSort = event.target.value;
+    updateApp();
+  });
+
+  document.getElementById('theme-select').addEventListener('change', event => {
+    applyTheme(event.target.value);
+  });
+
+  ['stat-card-tracked','stat-card-gold','stat-card-silver','stat-card-orange-africell','stat-card-africell-orange'].forEach(id => {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.classList.add('clickable');
+  });
+
+  document.getElementById('stat-card-tracked').addEventListener('click', () => {
+    currentFilter = currentFilter === 'all' ? 'all' : 'all';
+    selectedSiteId = null;
+    updateApp();
+  });
+  document.getElementById('stat-card-gold').addEventListener('click', () => {
+    currentFilter = currentFilter === 'Gold' ? 'all' : 'Gold';
+    selectedSiteId = null;
+    updateApp();
+  });
+  document.getElementById('stat-card-silver').addEventListener('click', () => {
+    currentFilter = currentFilter === 'Silver' ? 'all' : 'Silver';
+    selectedSiteId = null;
+    updateApp();
+  });
+  document.getElementById('stat-card-orange-africell').addEventListener('click', () => {
+    currentFilter = currentFilter === 'orange-africell' ? 'all' : 'orange-africell';
+    selectedSiteId = null;
+    updateApp();
+  });
+  document.getElementById('stat-card-africell-orange').addEventListener('click', () => {
+    currentFilter = currentFilter === 'africell-orange' ? 'all' : 'africell-orange';
+    selectedSiteId = null;
+    updateApp();
+  });
+
+  document.getElementById('zoom-in').addEventListener('click', () => {
+    zoom = Math.min(2.5, zoom + 0.25);
+    updateApp();
+  });
+
+  document.getElementById('zoom-out').addEventListener('click', () => {
+    zoom = Math.max(0.6, zoom - 0.25);
+    updateApp();
+  });
+
+  document.getElementById('reset-zoom').addEventListener('click', () => {
+    zoom = 1;
+    pan = { x: 0, y: 0 };
+    dragMode = false;
+    document.getElementById('drag-toggle').textContent = 'Enable drag';
+    updateApp();
+  });
+
+  document.getElementById('toggle-sidebar').addEventListener('click', () => {
+    sidebarOpen = !sidebarOpen;
+    updateApp();
+  });
+
+  const mapWrapper = document.getElementById('map-wrapper');
+  document.getElementById('drag-toggle').addEventListener('click', () => {
+    dragMode = !dragMode;
+    mapWrapper.classList.toggle('drag-active', dragMode);
+    document.getElementById('drag-toggle').textContent = dragMode ? 'Disable drag' : 'Enable drag';
+    if (dragMode) {
+      mapWrapper.style.touchAction = 'none';
+    } else {
+      mapWrapper.style.touchAction = '';
+    }
+  });
+
+  mapWrapper.addEventListener('pointerdown', event => {
+    if (!dragMode) return;
+    dragState.active = true;
+    dragState.startX = event.clientX;
+    dragState.startY = event.clientY;
+    dragState.origX = pan.x;
+    dragState.origY = pan.y;
+    mapWrapper.classList.add('dragging');
+    mapWrapper.setPointerCapture(event.pointerId);
+  });
+
+  mapWrapper.addEventListener('pointermove', event => {
+    if (!dragState.active) return;
+    pan = {
+      x: dragState.origX + (event.clientX - dragState.startX) * 1.2,
+      y: dragState.origY + (event.clientY - dragState.startY) * 1.2
+    };
+    updateMapTransform();
+  });
+
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(name => {
+    mapWrapper.addEventListener(name, event => {
+      dragState.active = false;
+      mapWrapper.classList.remove('dragging');
+      if (event.currentTarget.releasePointerCapture) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    });
+  });
+
+  document.body.addEventListener('click', event => {
+    const mapBox = mapWrapper.getBoundingClientRect();
+    const x = event.clientX;
+    const y = event.clientY;
+    const clickedInsideMap = x >= mapBox.left && x <= mapBox.right && y >= mapBox.top && y <= mapBox.bottom;
+    const sidebar = document.querySelector('.sidebar');
+    const clickedInsideSidebar = sidebar && sidebar.contains(event.target);
+    if (!clickedInsideMap && !clickedInsideSidebar) {
+      clearSelectionAndTooltip();
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme(currentTheme);
+  initControls();
+  updateApp();
+});
+    </script>
+  </body>
+</html>
